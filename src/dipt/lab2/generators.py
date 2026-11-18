@@ -8,7 +8,10 @@ from .morphology import inflect_to_match
 from .validators import validate_bank_card
 
 _faker = Faker("ru_RU")
-
+"""
+Александр Пушкин перевел Анне Ахматовой 5 рублей на карту 370206136141392
+Николай Гоголь открыл счёт в банке "Мёртвые души" (ИНН:)
+"""
 
 # ---------- Фамилия / Имя ----------
 
@@ -16,10 +19,10 @@ def generate_surname(original: str) -> str:
     from .morphology import _morph  # локальный импорт, чтобы избежать циклов
     tag = _morph.parse(original)[0].tag
     if tag.gender == "femn":
-        base = _faker.last_name_female().ca
+        base = _faker.last_name_female()
     else:
         base = _faker.last_name_male()
-    return inflect_to_match(base, original)
+    return inflect_to_match(base, original).capitalize()
 
 
 def generate_name(original: str) -> str:
@@ -29,7 +32,7 @@ def generate_name(original: str) -> str:
         base = _faker.first_name_female()
     else:
         base = _faker.first_name_male()
-    return inflect_to_match(base, original)
+    return inflect_to_match(base, original).capitalize()
 
 
 # ---------- E-mail ----------

@@ -10,4 +10,3 @@ class PIILabel(StrEnum):
     SURNAME = "SURNAME"
     NAME = "NAME"
     PATRONYMIC = "PATRONYMIC"
-    # при необходимости можно добавить O = "O"
