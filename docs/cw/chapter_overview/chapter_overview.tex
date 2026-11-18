@@ -1,0 +1,273 @@
+\chapter{Обзор}
+% \addcontentsline{toc}{section}{Обзор}
+
+\section{Методы распознавания ПДн}
+
+\subsection{Rule-based (регулярные выражения)}
+Методы на основе регулярных выражений (rule-based) предполагают использование заранее заданных шаблонов для поиска структурированных сущностей, таких как номера телефонов, адреса электронной почты, идентификационные номера и номера банковских карт. Подход не требует обучения и обеспечивает детерминированное поведение.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Высокая точность на структурированных сущностях фиксированного формата: регулярные выражения точно выделяют номера телефонов, email, идентификаторы Aadhaar и номера кредитных карт~\cite{ieee_hybrid_pii}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Плохо работает на неструктурированных или неоднозначных данных: подход «falters at unstructured or context-dependent entities»~\cite{ieee_hybrid_pii}.
+\end{itemize}
+
+\subsection{Классические ML-модели (SVM, Random Forest, CRF)}
+Классические модели машинного обучения (SVM, Random Forest, условные случайные поля — CRF) работают на основе признаков, извлечённых из текста вручную или полуавтоматически. Они не требуют глубокого контекстного моделирования, характерного для нейросетей, и могут быть эффективны при ограниченных вычислительных ресурсах.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Лёгкость и быстрота вывода: SVM и Random Forest показывают высокую скорость inference и подходят для наборов данных среднего размера, не требуя значительных вычислительных затрат~\cite{nature_svm_rf_pii}.
+    \item Для небольших наборов данных SVM обычно требует меньше настройки параметров по сравнению с нейросетями~\cite{makhambet_ml_pii}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Ограниченная эффективность на сильно неструктурированном тексте: SVM и Random Forest «encounter challenges in generalization and adaptability to unstructured data»~\cite{nature_svm_rf_pii}, а SVM «struggles with highly unstructured text»~\cite{nature_svm_rf_pii}.
+    \item Требуют тщательного ручного feature engineering для работы с разнообразными текстовыми форматами, что ограничивает их обобщающую способность~\cite{makhambet_ml_pii}.
+    \item По сравнению с CRF, LSTM и BERT, классические модели достигают более низких F1-оценок, поскольку не используют контекстные сигналы и сложные представления отношений между токенами~\cite{makhambet_ml_pii}.
+\end{itemize}
+
+\subsection{Нейросетевые NER-модели (BiLSTM, BERT и трансформеры)}
+Нейросетевые модели для распознавания именованных сущностей (NER) на основе BiLSTM, BERT и других трансформеров используют глубокие контекстные эмбеддинги для последовательной разметки. Они способны улавливать контекстно-зависимые сущности, которые не покрываются регулярными выражениями.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Высокая полнота и F1 на контекстно-зависимых сущностях за счёт глубоких контекстных эмбеддингов, помогающих обрабатывать разнообразные структуры предложений~\cite{ieee_hybrid_pii}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Могут «переобобщать» и пропускать структурированные идентификаторы, не представленные в обучающих NER-датасетах: spaCy Transformer NER «may miss structured identifiers not represented in general NER datasets»~\cite{ieee_hybrid_pii}; BERT NER «may exhibit a low level of precision with highly structured identifiers» и «tends to overgeneralize in certain contexts»~\cite{ieee_hybrid_pii}.
+\end{itemize}
+
+\subsection{Гибридные подходы (Regex + NER)}
+Гибридные подходы объединяют детерминированную точность регулярных выражений с контекстной обобщающей способностью NLP-моделей. Типичный конвейер сначала применяет регулярные выражения, затем дополняет результаты детекциями spaCy и BERT, избегая перекрывающихся предсказаний~\cite{ieee_hybrid_pii}.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Баланс между точностью Regex и контекстной обобщающей способностью NLP-моделей: гибридный подход «balances the precision of Regex with the contextual generalization capabilities of NLP models»~\cite{ieee_hybrid_pii}.
+    \item Более высокие полнота и F1 по сравнению с изолированным использованием Regex, spaCy или BERT~\cite{ieee_hybrid_pii}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Высокий уровень ложноположительных срабатываний для типов данных с перекрывающимися форматами: например, для водительских удостоверений полнота составила \(100.00\%\), а точность — лишь \(0.16\%\) (F1 \(0.31\%\)), что указывает на недостаточную контекстную валидацию и необходимость уточнения правил разрешения конфликтов~\cite{mdpi_hybrid_errors}.
+\end{itemize}
+
+\section{Методы обезличивания}
+
+\subsection{Формальные модели приватности}
+
+\subsubsection{k-анонимность (k-anonymity)}
+k-анонимность гарантирует, что каждая запись в наборе данных неотличима как минимум от \(k-1\) других записей по определённым идентифицирующим атрибутам (квазиидентификаторам)~\cite{dp_k_anon_cloud}.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Создаёт неопределённость при идентификации: каждая запись неотличима от \(k-1\) других, что снижает риск повторной идентификации~\cite{dp_k_anon_cloud}.
+    \item Широко распространена и служит основой для других моделей приватности (l-разнообразие, t-близость)~\cite{dp_k_anon_cloud}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Не учитывает раскрытие конфиденциальных атрибутов: модель «does not account for sensitive attribute disclosure»~\cite{dp_k_anon_cloud}.
+    \item Ограничена при работе с многомерными данными: «has limitations in dealing with high-dimensional data»~\cite{dp_k_anon_cloud}.
+    \item Уязвима к атакам по фоновым знаниям и атакам на однородность~\cite{dp_k_anon_cloud}.
+\end{itemize}
+
+\subsubsection{l-разнообразие (l-diversity)}
+l-разнообразие расширяет k-анонимность, требуя, чтобы каждый класс эквивалентности содержал не менее \(l\) хорошо представленных значений конфиденциального атрибута, что защищает от атак на однородность~\cite{dp_k_anon_cloud}.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Защищает от атак на однородность и раскрытия атрибутов, которые были слабым местом k-анонимности~\cite{dp_k_anon_cloud}.
+    \item Особенно эффективно для наборов данных с категориальными конфиденциальными атрибутами (например, медицинские записи)~\cite{dp_k_anon_cloud}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Может быть уязвимо к атакам на skewness и similarity~\cite{dp_k_anon_cloud}.
+    \item Накладывает ограничения на полезность данных: для обеспечения \(l\)-разнообразия может потребоваться существенное обобщение или подавление, снижающее аналитическую ценность~\cite{dp_k_anon_cloud}.
+\end{itemize}
+
+\subsubsection{t-близость (t-closeness)}
+t-близость требует, чтобы распределение конфиденциального атрибута в любом классе эквивалентности отличалось от распределения в overall наборе данных не более чем на порог \(t\)~\cite{dp_k_anon_cloud}.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Обеспечивает более сильные гарантии приватности, чем k-анонимность и l-разнообразие, снижая вероятность точных выводов об индивидах даже при наличии фоновых знаний~\cite{gupea_tcloseness}.
+    \item Гибкость реализации: в зависимости от характеристик набора данных могут применяться различные статистические меры расстояния, что позволяет адаптировать модель к широкому кругу сценариев обезличивания~\cite{zhaw_tcloseness}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Сложность выбора порога \(t\): малое значение повышает приватность, но ведёт к значительной потере информации, тогда как большое значение ослабляет защиту; один и тот же \(t\) может давать разный уровень приватности в зависимости от распределения данных~\cite{zhaw_tcloseness}.
+    \item t-близость измеряет расстояние между распределениями, а не фактический риск раскрытия; классы эквивалентности с одинаковым \(t\) могут раскрывать различный объём конфиденциальной информации~\cite{zhaw_tcloseness}.
+    \item Вычислительная сложность при обработке метрик расстояния (например, EMD) ограничивает масштабируемость для больших или многомерных наборов данных~\cite{zhaw_tcloseness}.
+    \item Может не предотвращать атаки на раскрытие идентичности, фокусируясь на защите от раскрытия атрибутов~\cite{tcloseness_review}.
+\end{itemize}
+
+\subsubsection{Дифференциальная приватность (Differential Privacy)}
+Дифференциальная приватность обеспечивает формальную гарантию того, что присутствие или отсутствие отдельной записи в наборе данных не оказывает существенного влияния на результат любого анализа. Гарантия не зависит от фоновых знаний атакующего~\cite{dp_k_anon_cloud}.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Формальная гарантия, не зависящая от фоновых знаний атакующего~\cite{dp_k_anon_cloud}.
+    \item Устойчива к атакам повторной идентификации, основанным на вспомогательной информации~\cite{dp_k_anon_cloud}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Требует добавления контролируемого шума, что снижает полезность данных (data utility)~\cite{dp_k_anon_cloud}.
+    \item Цена приватности — возможное снижение точности аналитических результатов~\cite{dp_k_anon_cloud}.
+\end{itemize}
+
+\subsection{Техники преобразования данных}
+
+\subsubsection{Псевдонимизация (замена идентификаторов)}
+Псевдонимизация (в терминологии ГОСТ Р~71674-2024 — «метод введения идентификаторов») заключается в замене персональных данных, позволяющих идентифицировать субъект, идентификаторами и создании таблицы соответствия (справочника идентификаторов)~\cite{gost_71674_2024}.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Позволяет получить обезличенные данные, обладающие полнотой, структурированностью и семантической ценностью: информация не удаляется, а переносится в таблицу соответствия, вид представления данных не меняется~\cite{gost_71674_2024}.
+    \item Сохраняет связи между атрибутами обезличенных данных, соответствующие связям между атрибутами исходных персональных данных~\cite{gost_71674_2024}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Процесс обратим: требует хранения и защиты таблицы соответствия, что создаёт дополнительный риск при компрометации~\cite{gost_71674_2024}.
+    \item Обезличенные наборы данных не обладают свойством релевантности, поскольку в запросе и ответе изменяется вид представления персональных данных~\cite{gost_71674_2024}.
+\end{itemize}
+
+\subsubsection{Обезличивание через удаление / маскирование}
+Удаление или маскирование (замена символов, наложение бинарной маски) предполагает необратимое сокрытие или удаление идентифицирующих полей. В ГОСТ Р~71674-2024 маскирование упоминается как наложение бинарной маски на области изображения~\cite{gost_71674_2024}.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Простота реализации и сохранение неизменными других атрибутов набора данных: удаление или маскирование затрагивает только идентифицирующие поля, оставляя остальные свойства без изменений~\cite{data_masking_anonym}.
+    \item Необратимость удаления обеспечивает более высокий уровень защиты по сравнению с обратимыми методами, поскольку исходные идентификаторы не сохраняются в системе~\cite{diva_masking}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Снижение точности и аналитического потенциала данных: «scrubbing out personally identifiable details diminishes the precision and analysis potential of your data»~\cite{diva_masking}.
+    \item Риск повторной идентификации сохраняется за счёт комбинирования с другими наборами данных или использования косвенных признаков~\cite{data_masking_anonym}.
+    \item Удаление целых записей может искажать статистические свойства набора данных (например, средние и медианы), поскольку данные индивидов, отклоняющихся от нормы, удаляются~\cite{data_masking_anonym}.
+\end{itemize}
+
+\subsubsection{Обобщение (generalization) и миксагрегация}
+Обобщение заменяет точные значения более широкими категориями или диапазонами. Миксагрегация группирует записи и заменяет их групповыми прототипами (например, средними значениями), обеспечивая \(k\)-неразличимость. Обе техники часто используются для реализации \(k\)-анонимности.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Микроагрегация сохраняет полезность данных лучше, чем обобщение: она повышает гранулярность данных, снижает влияние выбросов и избегает дискретизации числовых данных~\cite{arxiv_microaggregation}.
+    \item По сравнению с глобальным перекодированием, которое может избыточно обобщать записи, микроагрегация не страдает этим недостатком и обеспечивает более высокую точность, особенно для медицинских данных~\cite{arxiv_microaggregation}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Обобщение приводит к значительной потере детализации, поскольку входные значения могут быть заменены лишь ограниченным набором категорий, что снижает аналитическую точность~\cite{studyres_microaggregation}.
+    \item Методы, основанные на обобщении и подавлении, страдают рядом недостатков, включая сложность оптимального сочетания обобщения и локального подавления, а также затруднения при анализе цензурированных данных~\cite{studyres_microaggregation}.
+    \item Хотя микроагрегация смягчает некоторые из этих проблем, она всё же вносит возмущения в данные, что может быть неприемлемо для задач, требующих точных значений~\cite{arxiv_microaggregation}.
+\end{itemize}
+
+\subsubsection{Добавление шума / рандомизация}
+Добавление шума (рандомизация) вносит случайные возмущения в значения данных, чтобы скрыть индивидуальные записи. Эта техника лежит в основе многих реализаций дифференциальной приватности.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Простота концепции: добавление шума является простейшим способом рандомизации, при котором в набор данных вносится статистический шум с сохранением распределения данных и, следовательно, их полезности~\cite{ec_noise_addition}.
+    \item Может обеспечивать формальные гарантии приватности при использовании в рамках дифференциальной приватности, снижая риск повторной идентификации~\cite{ec_noise_addition}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Уязвимость к атакам выделения (singling out): добавление шума, как и другие методы рандомизации, не даёт абсолютных гарантий приватности и может быть уязвимо к атакам выделения~\cite{ec_noise_addition}.
+    \item Чрезмерный шум снижает полезность данных: при увеличении уровня шума полезность сохраняется хуже, что требует тщательной калибровки~\cite{ec_noise_addition}.
+    \item Метод плохо подходит для категориальных данных и хорошо работает преимущественно для непрерывных данных~\cite{ec_noise_addition}.
+\end{itemize}
+
+\subsubsection{Синтез данных}
+Синтез данных предполагает генерацию искусственных записей, которые сохраняют статистические распределения и взаимосвязи исходного набора данных, но не соответствуют реальным индивидам.
+
+\textbf{Преимущества.}
+\begin{itemize}
+    \item Синтетические данные рассматриваются как лучшая альтернатива традиционно очищенным данным с точки зрения сохранения приватности; для каждого набора данных, как правило, находится генератор, обеспечивающий более выгодный компромисс между приватностью и полезностью, чем \(k\)-анонимизация~\cite{synthetic_data_tradeoff}.
+    \item Полностью синтетические данные минимизируют риски раскрытия и могут обеспечивать математически доказуемые гарантии приватности, которые сохраняются даже при будущих публикациях данных~\cite{synthetic_data_nist}.
+\end{itemize}
+
+\textbf{Недостатки.}
+\begin{itemize}
+    \item Синтетические данные не всегда обеспечивают лучший компромисс между приватностью и полезностью по сравнению с традиционными методами анонимизации; они могут приводить к непредсказуемой потере полезности и непредсказуемому выигрышу в приватности~\cite{synthetic_data_tradeoff}.
+    \item Синтетические данные не всегда исключают риск повторной идентификации характеристик реальных пациентов и могут значительно различаться по точности и полезности~\cite{synthetic_data_tradeoff}.
+\end{itemize}
+
+\begin{thebibliography}{10}
+\bibitem{ieee_hybrid_pii}
+Author(s). Toward a Secure Future: An Integrated Framework for PII Detection Using NLP and Visual Analysis~// IEEE.~2026.
+\newline URL: \url{https://ieeexplore.ieee.org/document/11418673}
+
+\bibitem{dp_k_anon_cloud}
+Author(s). Differential Privacy and Data Anonymization Techniques for Cloud-Based Services~// Zenodo.~2025.
+\newline URL: \url{https://zenodo.org/records/17093367}
+
+\bibitem{gost_71674_2024}
+ГОСТ Р~71674-2024. Системы искусственного интеллекта в клинической медицине. Набор данных в формате DICOM для тестирования алгоритмов. Методы обезличивания набора данных и контроля набора данных на отсутствие персональных данных.~--- М.: Стандартинформ, 2024.
+\newline URL: \url{https://rst.gov.ru:8443/file-service/file/load/1743153476177}
+
+\bibitem{makhambet_ml_pii}
+A.~Makhambet, A.~Moldagulova. A comparative analysis of machine learning methods for personal information recognition (PII) in unstructured texts~// Satbayev University.~2025.
+\newline URL: \url{https://ce.journal.satbayev.university/index.php/journal/article/download/1308/675/3413}
+
+\bibitem{nature_svm_rf_pii}
+Author(s). Comparative analysis of SVM and Random Forest for PII detection in unstructured data~// Scientific Reports.~2025.
+\newline URL: \url{https://www.nature.com/articles/s41598-025-04971-9.pdf}
+
+\bibitem{zhaw_tcloseness}
+Author(s). t-closeness: privacy model, advantages and limitations~// ZHAW digital collection.~2024.
+\newline URL: \url{https://digitalcollection.zhaw.ch/bitstreams/7af85679-d8fc-4c3e-bbb8-502f5bcd6b4f/download}
+
+\bibitem{gupea_tcloseness}
+O.~Alfredsson. Anonymization techniques and t-closeness: privacy-utility trade-off~// University of Gothenburg.~2025.
+\newline URL: \url{https://gupea.ub.gu.se/bitstream/handle/2077/85260/alfredssonolivia_177646_9471140_Olivia_Alfredsson-1.pdf}
+
+\bibitem{tcloseness_review}
+Author(s). A review of privacy preservation techniques: k-anonymity, l-diversity, t-closeness~// Scholar.~2014.
+\newline URL: \url{https://scholar.google.co.th/scholar?q=A+review+of+privacy+preservation+technique}
+
+\bibitem{data_masking_anonym}
+Data en Maatschappij. AI and the GDPR: anonymisation, deletion and masking~// KCDS2306.~2023.
+\newline URL: \url{https://data-en-maatschappij.ai/uploads/AI-and-the-GDPR-KCDS2306.pdf}
+
+\bibitem{diva_masking}
+Author(s). Anonymized data sharing: advantages and disadvantages of masking and deletion~// DiVA portal.~2024.
+\newline URL: \url{https://www.diva-portal.org/smash/record.jsf?pid=diva2%3A1839472}
+
+\bibitem{arxiv_microaggregation}
+Author(s). Microaggregation vs generalization for k-anonymity: utility and privacy analysis~// arXiv:2210.09963.~2022.
+\newline URL: \url{https://export.arxiv.org/pdf/2210.09963}
+
+\bibitem{studyres_microaggregation}
+Author(s). t-Closeness through Microaggregation: Strict Privacy with Enhanced Utility Preservation~// StudyRes.~2017.
+\newline URL: \url{https://studyres.com/doc/19110684/t-closeness-through-microaggregation-strict-privacy-with-...}
+
+\bibitem{ec_noise_addition}
+European Commission. Privacy-Preserving in Machine Learning: Differential Privacy Case Study (noise addition)~// TIE 2024.~2024.
+\newline URL: \url{https://scidar.kg.ac.rs/bitstream/123456789/21169/1/14%20-%20I.12..pdf}
+
+\bibitem{synthetic_data_tradeoff}
+F.~J.~Sarmin, A.~R.~Sarkar, Y.~Wang, N.~Mohammed. Synthetic data: revisiting the privacy-utility trade-off~// International Journal of Information Security.~2025.
+\newline URL: \url{https://dl.acm.org/doi/10.1007/s10207-025-01072-6}
+
+\bibitem{synthetic_data_nist}
+NIST. Synthetic data for privacy: advantages and limitations~// NIST Technical Series.~2023.
+\newline URL: \url{https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.2286.pdf}
+
+\bibitem{mdpi_hybrid_errors}
+Author(s). Hybrid PII detection: error structure and performance for overlapping identifier formats~// Future Internet.~2026.
+\newline URL: \url{https://www.mdpi.com/1999-5903/18/7/354/pdf}
+\end{thebibliography}

@@ -12,3 +12,9 @@ wheels/
 # Datasets, model weights
 factRuEval-2016-master/
 res_model_base/
+
+# Latex
+*.aux
+*.log
+*.pdf
+*.toc
