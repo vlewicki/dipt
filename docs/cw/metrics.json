@@ -1,0 +1,97 @@
+{
+  "per_entity": {
+    "SURNAME": {
+      "precision": 0.9910714285714286,
+      "recall": 0.9866666666666667,
+      "f1": 0.9888641425389756,
+      "support": 225,
+      "tp": 222,
+      "fp": 2,
+      "fn": 3
+    },
+    "NAME": {
+      "precision": 0.95625,
+      "recall": 0.9161676646706587,
+      "f1": 0.9357798165137615,
+      "support": 167,
+      "tp": 153,
+      "fp": 7,
+      "fn": 14
+    },
+    "INN": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 50,
+      "tp": 50,
+      "fp": 0,
+      "fn": 0
+    },
+    "PASSPORT": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 59,
+      "tp": 59,
+      "fp": 0,
+      "fn": 0
+    },
+    "BANK_CARD": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 57,
+      "tp": 57,
+      "fp": 0,
+      "fn": 0
+    },
+    "SNILS": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 55,
+      "tp": 55,
+      "fp": 0,
+      "fn": 0
+    },
+    "URL": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 56,
+      "tp": 56,
+      "fp": 0,
+      "fn": 0
+    },
+    "PHONE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 58,
+      "tp": 58,
+      "fp": 0,
+      "fn": 0
+    },
+    "MARRIAGE_CERT": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 59,
+      "tp": 59,
+      "fp": 0,
+      "fn": 0
+    },
+    "CADASTRAL_NUMBER": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 57,
+      "tp": 57,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "weighted_f1": 0.9843056481958098,
+  "macro_f1": 0.9924643959052737,
+  "total_support": 843
+}

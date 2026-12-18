@@ -26,6 +26,8 @@ def cmd_evaluate(args):
         min_per_entity=args.min_per_entity,
         seed=args.seed,
         cache_path=args.cache_dataset,
+        combined=not args.synthetic_only,
+        factrueval_path=args.factrueval_path,
     )
     print(f"Dataset size: {len(dataset)} texts")
 
@@ -105,6 +107,8 @@ def cmd_evaluate_semantic(args):
             min_per_entity=args.min_per_entity,
             seed=args.seed,
             cache_path=args.cache_dataset,
+            combined=not args.synthetic_only,
+            factrueval_path=args.factrueval_path,
         )
     result = evaluate_semantic(
         dataset,
@@ -130,13 +134,16 @@ def main():
     parser = argparse.ArgumentParser(description="Coursework PII recognition CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    ev = sub.add_parser("evaluate", help="Evaluate model on synthetic dataset")
+    ev = sub.add_parser("evaluate", help="Evaluate model on the combined dataset")
     ev.add_argument("--num-texts", type=int, default=200)
     ev.add_argument("--min-per-entity", type=int, default=50)
     ev.add_argument("--seed", type=int, default=42)
     ev.add_argument("--model-path", type=str, required=True)
     ev.add_argument("--output-report", type=str, default=None)
     ev.add_argument("--cache-dataset", type=str, default=None)
+    ev.add_argument("--factrueval-path", type=str, default="factRuEval-2016-master")
+    ev.add_argument("--synthetic-only", action="store_true",
+                    help="Use only synthetic texts instead of FactRuEval + synthetic")
     ev.set_defaults(func=cmd_evaluate)
 
     pr = sub.add_parser("predict", help="Predict PII for a single text")
@@ -164,6 +171,8 @@ def main():
     se.add_argument("--device", type=str, default="cpu")
     se.add_argument("--batch-size", type=int, default=16)
     se.add_argument("--output-report", type=str, default=None)
+    se.add_argument("--factrueval-path", type=str, default="factRuEval-2016-master")
+    se.add_argument("--synthetic-only", action="store_true")
     se.set_defaults(func=cmd_evaluate_semantic)
 
     args = parser.parse_args()

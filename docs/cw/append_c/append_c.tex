@@ -1,0 +1,80 @@
+\append{Образец выходных данных}
+
+В приложении показаны примеры выходных данных основных команд, описанных в предыдущих главах: извлечения сущностей (\texttt{cw predict}), обезличивания (\texttt{cw anonymize}) и оценки качества (\texttt{cw evaluate}).
+
+\section{Распознавание сущностей}
+
+Команда:
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true]
+uv run cw predict --model-path ./res_model_base \
+    --text "Иван Петров, ИНН 7707083893, тел. +7 (912) 345-67-89"
+\end{lstlisting}
+
+Вывод:
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true]
+Extracted PII:
+  NAME                 Иван
+  SURNAME              Петров
+  INN                  7707083893
+  PHONE                +7 (912) 345-67-89
+\end{lstlisting}
+
+\section{Синонимическое обезличивание}
+
+Команда (с ключом \texttt{--masked} для сравнения с маскированием):
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true]
+uv run cw anonymize --model-path ./res_model_base \
+    --text "Иван Иванов, ИНН 7707083893, св-во о браке II-МО № 812345, тел. +7 (912) 345-67-89" \
+    --seed 42 --masked
+\end{lstlisting}
+
+Вывод:
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true]
+Anonymized text:
+Вениамин Козлов, ИНН 7707104335, св-во о браке II-МО № 146316, тел. +7 (912) 181-96-00
+PII spans (Lab 1 format):
+[["NAME", 0, 8], ["SURNAME", 9, 15], ["INN", 21, 31], ["MARRIAGE_CERT", 47, 61], ["PHONE", 68, 86]]
+Masked text:
+**** ******, ИНН **********, св-во о браке **************, тел. ******************
+\end{lstlisting}
+
+\section{Оценка качества извлечения}
+
+Команда:
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true]
+uv run cw evaluate --model-path ./res_model_base \
+    --num-texts 100 --min-per-entity 50 --seed 42 \
+    --output-report metrics.json
+\end{lstlisting}
+
+Фрагмент вывода:
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true]
+=== Evaluation Results ===
+Weighted avg F1: 0.9843  (PASS >= 0.85)
+Macro avg F1:    0.9925  (PASS >= 0.80)
+Total gold instances: 843
+
+Per-entity metrics:
+Entity                   Precision    Recall        F1   Support
+----------------------------------------------------------------
+SURNAME                     0.9911    0.9867    0.9889       225
+NAME                        0.9563    0.9162    0.9358       167
+INN                         1.0000    1.0000    1.0000        50
+MARRIAGE_CERT               1.0000    1.0000    1.0000        59
+\end{lstlisting}
+
+\section{Фрагмент записи набора данных}
+
+Объединённый набор хранится в формате JSON. Каждая запись содержит текст, список сущностей, пословную разбивку и BIO-метки:
+
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true]
+{
+  "text": "Свидетельство о браке: III-МО 423232.",
+  "entities": [
+    {"start": 23, "end": 36, "entity": "MARRIAGE_CERT",
+     "value": "III-МО 423232"}
+  ],
+  "tokens": ["Свидетельство", "о", "браке:", "III-МО", "423232."],
+  "bio": ["O", "O", "O", "B-MARRIAGE_CERT", "I-MARRIAGE_CERT"]
+}
+\end{lstlisting}

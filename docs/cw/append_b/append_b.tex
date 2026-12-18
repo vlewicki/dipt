@@ -1,0 +1,180 @@
+\append{Примеры из набора данных}
+
+\emergencystretch=4em
+
+В приложении приведены примеры записей объединённого набора данных, описанного в главе~2. Набор содержит 444 текста: 112 абзацев тестовой части FactRuEval-2016 (типы \texttt{SURNAME}, \texttt{NAME}) и 332 синтетических текста (остальные восемь структурированных атрибутов). Ниже показаны примеры обоих источников с пословной BIO-разметкой и границами сущностей.
+
+\section{Примеры из FactRuEval-2016}
+
+\textbf{Пример 1.} Текст: <<Скотланд-Ярд вызвал на допрос Руперта Мердока>>.
+
+Сущности: \texttt{NAME} <<Руперта>> (позиции 30--37), \texttt{SURNAME} <<Мердока>> (38--45).
+
+\begin{table}[h]
+    \centering
+    \caption{BIO-разметка примера 1}
+    \begin{tabular}{|r|l|l|}
+        \hline
+        \textbf{Позиция} & \textbf{Токен} & \textbf{Метка BIO} \\
+        \hline
+        1 & \texttt{Скотланд-Ярд} & \texttt{O} \\
+        2 & \texttt{вызвал}       & \texttt{O} \\
+        3 & \texttt{на}           & \texttt{O} \\
+        4 & \texttt{допрос}       & \texttt{O} \\
+        5 & \texttt{Руперта}      & \texttt{B-NAME} \\
+        6 & \texttt{Мердока}      & \texttt{B-SURNAME} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Пример 2.} Текст: <<Павел Дуров продал свою долю в социальной сети «ВКонтакте» партнёру Алишера Усманова руководителю Мегафона Ивану Таврину.>>
+
+Сущности: \texttt{NAME} <<Павел>> (0--5), \texttt{SURNAME} <<Дуров>> (6--11), \texttt{NAME} <<Алишера>> (68--75), \texttt{SURNAME} <<Усманова>> (76--84), \texttt{NAME} <<Ивану>> (107--112), \texttt{SURNAME} <<Таврину>> (113--120).
+
+\begin{table}[h]
+    \centering
+    \caption{BIO-разметка примера 2}
+    \begin{footnotesize}
+    \begin{tabular}{|l|l|l|l|l|l|}
+        \hline
+        \textbf{Токен} & \textbf{BIO} & \textbf{Токен} & \textbf{BIO} & \textbf{Токен} & \textbf{BIO} \\
+        \hline
+        \texttt{Павел}      & \texttt{B-NAME}    & \texttt{сети}        & \texttt{O}         & \texttt{руководителю} & \texttt{O} \\
+        \texttt{Дуров}      & \texttt{B-SURNAME} & \texttt{«ВКонтакте»} & \texttt{O}         & \texttt{Мегафона}      & \texttt{O} \\
+        \texttt{продал}     & \texttt{O}         & \texttt{партнёру}    & \texttt{O}         & \texttt{Ивану}         & \texttt{B-NAME} \\
+        \texttt{свою}       & \texttt{O}         & \texttt{Алишера}     & \texttt{B-NAME}    & \texttt{Таврину.}      & \texttt{B-SURNAME} \\
+        \texttt{долю}       & \texttt{O}         & \texttt{Усманова}    & \texttt{B-SURNAME} & & \\
+        \texttt{в}          & \texttt{O}         & & & & \\
+        \texttt{социальной} & \texttt{O}         & & & & \\
+        \hline
+    \end{tabular}
+    \end{footnotesize}
+\end{table}
+
+\section{Примеры синтетических текстов}
+
+\textbf{Пример 3.} Текст: <<Карта 1043321819600138, кадастровый номер 74:87:1445199:81.>>
+
+Сущности: \texttt{BANK\_CARD} <<1043321819600138>> (6--22), \texttt{CADASTRAL\_NUMBER} <<74:87:1445199:81>> (42--58).
+
+\begin{table}[h]
+    \centering
+    \caption{BIO-разметка примера 3}
+    \begin{tabular}{|r|l|l|}
+        \hline
+        \textbf{Позиция} & \textbf{Токен} & \textbf{Метка BIO} \\
+        \hline
+        1 & \texttt{Карта}              & \texttt{O} \\
+        2 & \texttt{1043321819600138,}  & \texttt{B-BANK\_CARD} \\
+        3 & \texttt{кадастровый}        & \texttt{O} \\
+        4 & \texttt{номер}              & \texttt{O} \\
+        5 & \texttt{74:87:1445199:81.}  & \texttt{B-CADASTRAL\_NUMBER} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Пример 4.} Текст: <<Свидетельство о браке: IV-ВК № 266931.>>
+
+Сущности: \texttt{MARRIAGE\_CERT} <<IV-ВК № 266931>> (23--37).
+
+\begin{table}[h]
+    \centering
+    \caption{BIO-разметка примера 4}
+    \begin{tabular}{|r|l|l|}
+        \hline
+        \textbf{Позиция} & \textbf{Токен} & \textbf{Метка BIO} \\
+        \hline
+        1 & \texttt{Свидетельство} & \texttt{O} \\
+        2 & \texttt{о}             & \texttt{O} \\
+        3 & \texttt{браке:}        & \texttt{O} \\
+        4 & \texttt{IV-ВК}         & \texttt{B-MARRIAGE\_CERT} \\
+        5 & \texttt{№}             & \texttt{I-MARRIAGE\_CERT} \\
+        6 & \texttt{266931.}       & \texttt{I-MARRIAGE\_CERT} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Пример 5.} Текст: <<Свидетельство о браке: III-МО 423232.>>
+
+Сущности: \texttt{MARRIAGE\_CERT} <<III-МО 423232>> (23--36).
+
+\begin{table}[h]
+    \centering
+    \caption{BIO-разметка примера 5}
+    \begin{tabular}{|r|l|l|}
+        \hline
+        \textbf{Позиция} & \textbf{Токен} & \textbf{Метка BIO} \\
+        \hline
+        1 & \texttt{Свидетельство} & \texttt{O} \\
+        2 & \texttt{о}             & \texttt{O} \\
+        3 & \texttt{браке:}        & \texttt{O} \\
+        4 & \texttt{III-МО}        & \texttt{B-MARRIAGE\_CERT} \\
+        5 & \texttt{423232.}       & \texttt{I-MARRIAGE\_CERT} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Пример 6.} Текст: <<Посетите \texttt{https://site.org/торопливый} или позвоните по номеру \texttt{+79807067228}.>>
+
+Сущности: \texttt{URL} <<\texttt{https://site.org/торопливый}>> (9--36), \texttt{PHONE} <<\texttt{+79807067228}>> (61--73).
+
+\begin{table}[h]
+    \centering
+    \caption{BIO-разметка примера 6}
+    \begin{tabular}{|r|l|l|}
+        \hline
+        \textbf{Позиция} & \textbf{Токен} & \textbf{Метка BIO} \\
+        \hline
+        1 & \texttt{Посетите}                     & \texttt{O} \\
+        2 & \texttt{https://site.org/торопливый}   & \texttt{B-URL} \\
+        3 & \texttt{или}                           & \texttt{O} \\
+        4 & \texttt{позвоните}                     & \texttt{O} \\
+        5 & \texttt{по}                            & \texttt{O} \\
+        6 & \texttt{номеру}                        & \texttt{O} \\
+        7 & \texttt{+79807067228.}                 & \texttt{B-PHONE} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Пример 7.} Текст: <<СНИЛС: 863-794-026 52.>>
+
+Сущности: \texttt{SNILS} <<863-794-026 52>> (7--21).
+
+\begin{table}[h]
+    \centering
+    \caption{BIO-разметка примера 7}
+    \begin{tabular}{|r|l|l|}
+        \hline
+        \textbf{Позиция} & \textbf{Токен} & \textbf{Метка BIO} \\
+        \hline
+        1 & \texttt{СНИЛС:}       & \texttt{O} \\
+        2 & \texttt{863-794-026}  & \texttt{B-SNILS} \\
+        3 & \texttt{52.}          & \texttt{I-SNILS} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Сводка по объединённому набору}
+
+Распределение размеченных экземпляров по атрибутам приведено в таблице~\ref{tab:appendix_counts}.
+
+\begin{table}[h]
+    \centering
+    \caption{Число размеченных экземпляров по атрибутам (444 текста)}
+    \label{tab:appendix_counts}
+    \begin{footnotesize}
+    \begin{tabular}{|l|r|l|r|}
+        \hline
+        \textbf{Атрибут} & \textbf{Экземпляров} & \textbf{Атрибут} & \textbf{Экземпляров} \\
+        \hline
+        Фамилия                & 225 & URL-адрес              & 56 \\
+        Имя                    & 167 & Номер телефона         & 58 \\
+        ИНН                    & 50  & Свидетельство о браке  & 59 \\
+        Номер паспорта         & 59  & Кадастровый номер      & 57 \\
+        Номер банковской карты & 57  & СНИЛС                  & 55 \\
+        \hline
+        \textbf{Всего} & \multicolumn{3}{c|}{843} \\
+        \hline
+    \end{tabular}
+    \end{footnotesize}
+\end{table}

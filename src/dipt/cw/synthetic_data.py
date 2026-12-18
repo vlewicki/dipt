@@ -124,16 +124,22 @@ TEMPLATES = [
 
 def generate_dataset(num_texts: int = 200,
                      min_per_entity: int = 50,
-                     seed: int = 42) -> List[Dict]:
+                     seed: int = 42,
+                     entity_types: List[str] | None = None) -> List[Dict]:
     """
     Generate a synthetic dataset with PII.
 
     Continues generating until at least `num_texts` texts exist AND each entity
-    type has at least `min_per_entity` instances.
+    type has at least `min_per_entity` instances. When ``entity_types`` is
+    given, only those attributes are generated and only templates containing
+    them are used.
     """
     random.seed(seed)
     Faker.seed(seed)
-    counts = {ent: 0 for ent in GENERATORS}
+    allowed = set(entity_types) if entity_types is not None else set(GENERATORS)
+    counts = {ent: 0 for ent in GENERATORS if ent in allowed}
+    templates = [t for t in TEMPLATES
+                 if all(e in allowed for e in re.findall(r"\{(\w+)\}", t))]
     dataset: list[dict] = []
     max_attempts = num_texts * 200
     attempts = 0
@@ -141,11 +147,11 @@ def generate_dataset(num_texts: int = 200,
     while (len(dataset) < num_texts or any(c < min_per_entity for c in counts.values())) \
             and attempts < max_attempts:
         attempts += 1
-        template = random.choice(TEMPLATES)
+        template = random.choice(templates)
         placeholders = re.findall(r"\{(\w+)\}", template)
         values = {}
         for ent in placeholders:
-            if ent not in GENERATORS:
+            if ent not in GENERATORS or ent not in allowed:
                 continue
             values[ent] = GENERATORS[ent]()
             counts[ent] += 1

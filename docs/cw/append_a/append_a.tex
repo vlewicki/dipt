@@ -1,0 +1,51 @@
+\append{Листинги кода}
+
+В приложении приведены фрагменты исходного кода модуля распознавания и обезличивания ПДн (\texttt{src/dipt/cw}). Нумерация строк соответствует исходным файлам.
+
+\section{Валидаторы и регулярные выражения}
+
+Файл \texttt{regex\_rules.py}: валидаторы структурированных атрибутов.
+
+\lstinputlisting[language=Python,firstline=8,lastline=82,firstnumber=8]{regex_rules.py}
+
+\section{Извлечение сущностей}
+
+Файл \texttt{regex\_rules.py}: шаблоны, реестр правил и функция\newline \texttt{extract\_all\_regex}.
+
+\lstinputlisting[language=Python,firstline=84,lastline=138,firstnumber=84]{regex_rules.py}
+
+Файл \texttt{extractor.py}: гибридный экстрактор \texttt{PIIExtractor.extract}.
+
+\lstinputlisting[language=Python,firstline=18,lastline=106,firstnumber=18]{extractor.py}
+
+\section{Работа с FactRuEval-2016 и BIO-разметка}
+
+Файл \texttt{factrueval.py}: построение BIO-меток и объединение наборов.
+
+\lstinputlisting[language=Python,firstline=100,lastline=174,firstnumber=100]{factrueval.py}
+
+Файл \texttt{factrueval.py}: кодирование набора для обучения токен-классификатора.
+
+\lstinputlisting[language=Python,firstline=177,lastline=218,firstnumber=177]{factrueval.py}
+
+\section{Синтетические данные}
+
+Файл \texttt{synthetic\_data.py}: генераторы значений и шаблоны текстов.
+
+\lstinputlisting[language=Python,firstline=19,lastline=122,firstnumber=19]{synthetic_data.py}
+
+\section{Синонимическое обезличивание}
+
+Файл \texttt{morphology.py}: согласование словоформы по роду, числу и падежу.
+
+\lstinputlisting[language=Python,firstline=86,lastline=139,firstnumber=86]{morphology.py}
+
+Файл \texttt{anon.py}: функция \texttt{anon} с идемпотентностью и пересчётом спанов.
+
+\lstinputlisting[language=Python,firstline=27,lastline=102,firstnumber=27]{anon.py}
+
+\section{Оценка семантического сохранения}
+
+Файл \texttt{semantic\_eval.py}: вычисление BERTScore.
+
+\lstinputlisting[language=Python,firstline=52,lastline=95,firstnumber=52]{semantic_eval.py}

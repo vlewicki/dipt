@@ -349,3 +349,37 @@ class TestEndToEnd:
         assert by_entity["PHONE"].replace(" ", "")[:3] == "+7("
         assert by_entity["MARRIAGE_CERT"].startswith("II-МО")
         assert by_entity["CADASTRAL_NUMBER"].startswith("77:01:")
+
+
+# ---------------------------------------------------------------------------
+# Combined dataset (FactRuEval + synthetic) with BIO markup
+# ---------------------------------------------------------------------------
+
+def test_bio_labels_one_tag_per_token():
+    from dipt.cw.factrueval import build_bio_labels
+    text = "Иван Иванов, ИНН 7707083893"
+    ents = [
+        {"start": 0, "end": 4, "entity": "NAME"},
+        {"start": 5, "end": 12, "entity": "SURNAME"},
+        {"start": 18, "end": 28, "entity": "INN"},
+    ]
+    bio = build_bio_labels(text, ents)
+    assert len(bio) == len(text.split())
+    assert all(lbl == "O" or lbl.startswith(("B-", "I-")) for lbl in bio)
+    assert "B-NAME" in bio and "B-SURNAME" in bio and "B-INN" in bio
+
+
+def test_build_combined_dataset_meets_requirements():
+    from collections import Counter
+    from dipt.cw.factrueval import build_combined_dataset
+
+    ds = build_combined_dataset(num_texts=100, min_per_entity=50, seed=42)
+    assert len(ds) >= 100
+    counts = Counter(e["entity"] for item in ds for e in item["entities"])
+    assert set(counts) == set(SAMPLES)
+    assert all(v >= 50 for v in counts.values())
+    for item in ds:
+        assert len(item["tokens"]) == len(item["bio"])
+        assert all(
+            lbl == "O" or lbl.startswith(("B-", "I-")) for lbl in item["bio"]
+        )
