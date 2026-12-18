@@ -6,7 +6,12 @@ import re
 import json
 from faker import Faker
 from typing import List, Dict
-from .regex_rules import validate_bank_card
+from .regex_rules import (
+    validate_bank_card,
+    validate_marriage_cert,
+    MARRIAGE_SERIES,
+    MARRIAGE_CODES,
+)
 
 fake = Faker("ru_RU")
 
@@ -72,7 +77,13 @@ def generate_url() -> str:
 
 
 def generate_marriage_cert() -> str:
-    return f"{random.randint(10, 99)} {random.randint(100000, 999999)}"
+    series = random.choice(MARRIAGE_SERIES)
+    code = random.choice(MARRIAGE_CODES)
+    number = random.randint(100000, 999999)
+    separator = random.choice((" № ", " "))
+    value = f"{series}-{code}{separator}{number}"
+    assert validate_marriage_cert(value)
+    return value
 
 
 def generate_cadastral_number() -> str:
