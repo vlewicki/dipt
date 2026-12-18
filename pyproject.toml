@@ -22,6 +22,7 @@ dependencies = [
 [project.scripts]
 lab1 = "dipt.lab1:main"
 lab2 = "dipt.lab2:main"
+cw = "dipt.cw.main:main"
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14.0"]
