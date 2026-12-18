@@ -335,15 +335,15 @@ TEMPLATES = [
 Для воспроизведения экспериментов реализован CLI-интерфейс, поддерживающий две команды: \texttt{evaluate} (оценка качества на синтетическом наборе) и \texttt{predict} (инференс на одном тексте). Примеры запуска:
 
 \begin{verbatim}
-python -m dipt.cw evaluate \
-    --model-path ./res_model_cw \
+uv run cw evaluate \
+    --model-path ./res_model_base \
     --num-texts 300 \
     --min-per-entity 50 \
     --seed 42 \
     --output-report metrics.json
 
-python -m dipt.cw predict \
-    --model-path ./res_model_cw \
+uv run cw predict \
+    --model-path ./res_model_base \
     --text "Мой ИНН 123456789012"
 \end{verbatim}
 
