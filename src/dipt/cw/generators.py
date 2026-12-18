@@ -178,6 +178,39 @@ def generate_surname(
     return replacement
 
 
+def _feminine_surname(base: str) -> str:
+    """Derive a feminine surname base from a masculine Faker surname."""
+    if not base:
+        return base
+    if base.endswith(("а", "я")):
+        return base
+    if base.endswith(("ский", "цкий")):
+        return base[:-2] + "ая"
+    if base.endswith(("ой", "ий")):
+        return base[:-2] + "ая"
+    return base + "а"
+
+
+def _inflect_feminine_surname(base: str, case: str | None) -> str:
+    """Inflect a feminine surname by suffix rules when pymorphy3 has no parse."""
+    if case in (None, "nomn"):
+        return base
+    if base.endswith("ая"):
+        stem = base[:-2]
+        if case == "accs":
+            return stem + "ую"
+        return stem + "ой"
+    if base.endswith("а"):
+        if case == "accs":
+            return base[:-1] + "у"
+        return base[:-1] + "ой"
+    if base.endswith("я"):
+        if case == "accs":
+            return base[:-1] + "ю"
+        return base[:-1] + "ей"
+    return base
+
+
 def _pick_and_inflect(
     getter,
     original: str,
@@ -191,26 +224,33 @@ def _pick_and_inflect(
     pymorphy3 keeps ``masc``/``femn`` parses separate and refuses to flip
     gender through ``inflect``. For feminine surnames we therefore take the
     masculine base and derive the feminine form from the parses that exist in
-    the dictionary (``Козлов`` -> ``Козлова``), falling back to a female
-    surname from Faker when no feminine parse is available.
+    the dictionary (``Козлов`` -> ``Козлова``). When the dictionary has no
+    feminine surname parse for the stem (some Faker surnames are missing from
+    pymorphy3 or contain ``ё``), suffix rules are used instead.
     """
     replacement = original
     for _ in range(30):
         base = getter()
         if gender == "femn" and base:
-            # Derive the feminine form from the masculine base when possible:
-            # look for an exact femn Surn parse of base + "а" (or without the
-            # final consonant change for -ский/-цкий -> -ская/-цкая).
-            fem_candidates = [base + "а", base[:-2] + "ая" if base.endswith(("ский", "цкий")) else base + "а"]
-            for fem_candidate in fem_candidates:
+            fem_base = _feminine_surname(base)
+            # Prefer a dictionary parse when available (also try ё -> е since
+            # pymorphy3 lemmas are usually stored without ё).
+            lookup_forms = [fem_base, fem_base.replace("ё", "е")]
+            parsed_base = None
+            for form in lookup_forms:
                 fem_parses = [
-                    p for p in parse_word(fem_candidate)
+                    p for p in parse_word(form)
                     if p.tag.gender == "femn" and "Surn" in p.tag.grammemes
                 ]
                 if fem_parses:
-                    base = fem_parses[0].word
+                    parsed_base = fem_parses[0].word
                     break
-        candidate = inflect_to_match(base, gender, number, case)
+            if parsed_base is not None:
+                candidate = inflect_to_match(parsed_base, gender, number, case)
+            else:
+                candidate = _inflect_feminine_surname(fem_base, case)
+        else:
+            candidate = inflect_to_match(base, gender, number, case)
         candidate = _match_capitalization(candidate, original)
         replacement = candidate
         if candidate.casefold() != original.casefold():

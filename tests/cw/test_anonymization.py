@@ -166,7 +166,7 @@ class TestGenerators:
     def test_surname_gender_and_case(self):
         original = "Иванова"
         result = generate_surname(original)
-        assert result.lower().endswith(("ова", "ева", "ина", "ына", "ская", "цкая"))
+        assert result.lower().endswith(("ова", "ева", "ёва", "ина", "ына", "ская", "цкая"))
         assert result[0].isupper()
 
     def test_surname_inflected_case(self):

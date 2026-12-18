@@ -103,6 +103,13 @@ def inflect_to_match(
     if not parses:
         return candidate
 
+    # For surnames prefer Surn parses: pymorphy3 may rank a same-gender
+    # given-name or plural parse higher (e.g. "Меркушева" as a Name), which
+    # would inflect to a plural surname.
+    surn_parses = [p for p in parses if "Surn" in p.tag.grammemes]
+    if surn_parses:
+        parses = surn_parses
+
     chosen = None
     if gender:
         matching = [p for p in parses if p.tag.gender == gender]
