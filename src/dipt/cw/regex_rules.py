@@ -56,8 +56,27 @@ def validate_phone(phone: str) -> bool:
 def validate_passport(passport: str) -> bool:
     return len(re.sub(r"\D", "", passport)) == 10
 
+# Canonical Roman numeral, uppercase only (I..MMMCMXCIX)
+MARRIAGE_ROMAN_RE = (
+    r"(?=[IVXLCDM])"
+    r"M{0,3}(?:CM|CD|D?C{0,3})"
+    r"(?:XC|XL|L?X{0,3})"
+    r"(?:IX|IV|V?I{0,3})"
+)
+MARRIAGE_CODE_RE = r"[А-ЯЁ]{2}"
+
+# Sample series/codes used by the synthetic data generator.
+# Validation accepts any canonical Roman numeral, not only these values.
+MARRIAGE_SERIES = ("I", "II", "III", "IV", "V", "VI", "IX", "X", "XII")
+MARRIAGE_CODES = ("МО", "МЮ", "АК", "БК", "ВК", "ГК", "ЕК", "ЗК")
+
+MARRIAGE_CERT_FULL_RE = re.compile(
+    rf"^{MARRIAGE_ROMAN_RE}-{MARRIAGE_CODE_RE}(?:\s+№\s*|\s+)\d{{6}}$"
+)
+
+
 def validate_marriage_cert(cert: str) -> bool:
-    return len(re.sub(r"\D", "", cert)) == 8
+    return bool(MARRIAGE_CERT_FULL_RE.fullmatch(cert.strip()))
 
 def validate_cadastral_number(num: str) -> bool:
     return bool(re.match(r"^\d{2}:\d{2}:\d{7}:\d{2}$", num.strip()))
@@ -69,7 +88,9 @@ BANK_CARD_RE = re.compile(r"\b(?:\d[ -]?){15,18}\d\b")
 PHONE_RE = re.compile(r"(?:\+7|8)[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}")
 PASSPORT_RE = re.compile(r"\b\d{4}\s?\d{6}\b")
 URL_RE = re.compile(r"https?://[^\s]+")
-MARRIAGE_CERT_RE = re.compile(r"\b\d{2}\s?\d{6}\b")
+MARRIAGE_CERT_RE = re.compile(
+    rf"\b{MARRIAGE_ROMAN_RE}-{MARRIAGE_CODE_RE}(?:\s+№\s*|\s+)\d{{6}}\b"
+)
 CADASTRAL_NUMBER_RE = re.compile(r"\b\d{2}:\d{2}:\d{7}:\d{2}\b")
 
 RULES: list[tuple[str, re.Pattern, Optional[Callable[[str], bool]]]] = [
